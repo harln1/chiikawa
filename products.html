@@ -5,38 +5,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>상품 목록</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .thumb { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; display: block; margin: auto; }
+        .edit-bar { border: 2px dashed #f4a6c0; border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
+        .edit-bar button { margin: 4px 6px 4px 0; }
+    </style>
 </head>
 <body>
     <h1>팝업스토어 상품 목록</h1>
 
+    <div class="edit-bar" id="editBar" hidden>
+        <b>편집 모드</b> — 고친 내용은 이 브라우저에만 임시 저장돼요. 모두에게 보이게 하려면
+        <b>data.js 내려받기</b> → GitHub에 올리기.<br>
+        <button type="button" id="exportBtn">data.js 내려받기</button>
+        <button type="button" id="discardBtn">수정 취소 (올린 상태로 되돌리기)</button>
+        <button type="button" id="exitBtn">편집 끝내기</button>
+    </div>
+
     <p id="message" hidden></p>
     <p id="error" role="alert" hidden></p>
 
-    <!-- 상품 추가 -->
-    <form id="addForm">
+    <!-- 상품 추가 (편집 모드에서만) -->
+    <form id="addForm" hidden>
         <input type="text" name="name" placeholder="상품명">
         <input type="number" name="price" placeholder="가격">
         <input type="number" name="quantity" placeholder="재고">
+        <input type="file" name="photo" accept="image/*">
         <button type="submit">추가</button>
     </form>
 
     <table border="1">
         <thead>
-            <tr>
-                <th>ID</th><th>상품명</th><th>가격</th><th>재고</th><th>품절</th><th>관리</th>
+            <tr id="head">
+                <th>ID</th><th>사진</th><th>상품명</th><th>가격</th><th>재고</th><th>품절</th>
             </tr>
         </thead>
         <tbody id="rows"></tbody>
     </table>
 
-    <p>
-        <a href="index.html">처음으로</a>
-        <button type="button" id="resetBtn">처음 상품으로 되돌리기</button>
-    </p>
+    <p><a href="index.html">처음으로</a></p>
 
     <script src="data.js"></script>
     <script src="store.js"></script>
     <script>
+        const edit = isEditMode();
+
         const flash = takeFlash();
         if (flash) {
             const el = document.getElementById(flash.type === "error" ? "error" : "message");
@@ -44,64 +57,83 @@
             el.hidden = false;
         }
 
+        if (edit) {
+            document.getElementById("editBar").hidden = false;
+            document.getElementById("addForm").hidden = false;
+            const th = document.createElement("th");
+            th.textContent = "관리";
+            document.getElementById("head").appendChild(th);
+        }
+
         function render() {
             const tbody = document.getElementById("rows");
             tbody.innerHTML = "";
             loadProducts().forEach(p => {
                 const tr = document.createElement("tr");
-                [p.id, p.name, p.price, p.quantity, isSoldout(p) === 1 ? "품절" : "판매중"].forEach(v => {
+                const cells = [p.id, null, p.name, p.price, p.quantity, isSoldout(p) === 1 ? "품절" : "판매중"];
+                cells.forEach((v, i) => {
                     const td = document.createElement("td");
-                    td.textContent = v;
+                    if (i === 1) {
+                        if (p.image) {
+                            const img = document.createElement("img");
+                            img.src = p.image;
+                            img.className = "thumb";
+                            img.alt = p.name;
+                            td.appendChild(img);
+                        } else td.textContent = "-";
+                    } else td.textContent = v;
                     tr.appendChild(td);
                 });
-                const td = document.createElement("td");
-                const edit = document.createElement("a");
-                edit.href = "edit.html?id=" + p.id;
-                edit.textContent = "수정";
-                const del = document.createElement("button");
-                del.type = "button";
-                del.textContent = "삭제";
-                del.style.marginLeft = "6px";
-                del.addEventListener("click", () => {
-                    const list = loadProducts().filter(x => x.id !== p.id);
-                    saveProducts(list);
-                    setFlash("message", "상품 삭제 완료");
-                    location.reload();
-                });
-                td.append(edit, del);
-                tr.appendChild(td);
+                if (edit) {
+                    const td = document.createElement("td");
+                    const a = document.createElement("a");
+                    a.href = "edit.html?id=" + p.id;
+                    a.textContent = "수정";
+                    const del = document.createElement("button");
+                    del.type = "button";
+                    del.textContent = "삭제";
+                    del.style.marginLeft = "6px";
+                    del.addEventListener("click", () => {
+                        if (saveProducts(loadProducts().filter(x => x.id !== p.id))) setFlash("message", "상품 삭제 완료");
+                        location.reload();
+                    });
+                    td.append(a, del);
+                    tr.appendChild(td);
+                }
                 tbody.appendChild(tr);
             });
         }
         render();
 
-        document.getElementById("addForm").addEventListener("submit", e => {
-            e.preventDefault();
-            const f = e.target;
-            const name = f.name.value.trim();
-            const price = Number(f.price.value);
-            const quantity = Number(f.quantity.value);
-            if (!name || name.length > 50 || f.price.value === "" || f.quantity.value === "" || price < 0 || quantity < 0) {
-                setFlash("error", "확! 제대로 입력 안할래?");
-                return location.reload();
-            }
-            const list = loadProducts();
-            if (list.some(p => p.name === name)) {
-                setFlash("error", "어어 이거 이름 중복되는데???");
-                return location.reload();
-            }
-            const id = nextId(list);
-            list.push({ id, name, price, quantity });
-            saveProducts(list);
-            setFlash("message", "[성공]" + id + "번 ID로 추가 완료했습니다.");
-            location.reload();
-        });
-
-        document.getElementById("resetBtn").addEventListener("click", () => {
-            resetProducts();
-            setFlash("message", "처음 상품으로 되돌렸습니다");
-            location.reload();
-        });
+        if (edit) {
+            document.getElementById("addForm").addEventListener("submit", async e => {
+                e.preventDefault();
+                const f = e.target;
+                const name = f.name.value.trim();
+                const ok = validate(name, f.price.value, f.quantity.value);
+                if (!ok) { setFlash("error", "확! 제대로 입력 안할래?"); return location.reload(); }
+                const list = loadProducts();
+                if (list.some(p => p.name === name)) { setFlash("error", "어어 이거 이름 중복되는데???"); return location.reload(); }
+                const id = nextId(list);
+                const item = { id, name, price: ok.price, quantity: ok.quantity };
+                if (f.photo.files[0]) item.image = await resizeImage(f.photo.files[0]);
+                list.push(item);
+                if (saveProducts(list)) setFlash("message", "[성공]" + id + "번 ID로 추가 완료했습니다.");
+                location.reload();
+            });
+            document.getElementById("exportBtn").addEventListener("click", () => exportDataJs(loadProducts()));
+            document.getElementById("discardBtn").addEventListener("click", () => {
+                if (!confirm("임시로 고친 내용을 버리고 지금 올라가 있는 상태로 되돌릴까요?")) return;
+                discardDraft();
+                setFlash("message", "올라가 있는 상태로 되돌렸습니다");
+                location.reload();
+            });
+            document.getElementById("exitBtn").addEventListener("click", () => {
+                if (hasDraft() && !confirm("내려받지 않은 수정은 이 브라우저에만 남아요. 편집을 끝낼까요?")) return;
+                endEditMode();
+                location.href = "products.html";
+            });
+        }
     </script>
 </body>
 </html>
