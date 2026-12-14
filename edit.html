@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수정하기</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>상품 수정하기</h1>
+    <p id="error" role="alert" hidden></p>
+
+    <form id="editForm">
+        <label>상품명</label> <input type="text" name="name">
+        <label>가 격</label> <input type="number" name="price">
+        <label>재 고</label> <input type="number" name="quantity">
+        <button type="submit">수정내용 저장하기</button>
+        <a href="products.html">취소하기</a>
+    </form>
+
+    <script src="data.js"></script>
+    <script src="store.js"></script>
+    <script>
+        const id = Number(new URLSearchParams(location.search).get("id"));
+        const list = loadProducts();
+        const product = list.find(p => p.id === id);
+
+        if (!product) {
+            setFlash("error", id + "번째 상품을 찾을 수 없습니다");
+            location.replace("products.html");
+        } else {
+            const f = document.getElementById("editForm");
+            f.name.value = product.name;
+            f.price.value = product.price;
+            f.quantity.value = product.quantity;
+
+            f.addEventListener("submit", e => {
+                e.preventDefault();
+                const name = f.name.value.trim();
+                const price = Number(f.price.value);
+                const quantity = Number(f.quantity.value);
+                const err = document.getElementById("error");
+                if (!name || name.length > 50 || f.price.value === "" || f.quantity.value === "" || price < 0 || quantity < 0) {
+                    err.textContent = "확! 제대로 입력 안할래?";
+                    err.hidden = false;
+                    return;
+                }
+                if (list.some(p => p.name === name && p.id !== id)) {
+                    err.textContent = "어어 이거 이름 중복되는데???";
+                    err.hidden = false;
+                    return;
+                }
+                Object.assign(product, { name, price, quantity });
+                saveProducts(list);
+                setFlash("message", "정상적으로 변경 되었습니다");
+                location.href = "products.html";
+            });
+        }
+    </script>
+</body>
+</html>

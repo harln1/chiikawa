@@ -1,0 +1,123 @@
+@import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap');
+
+:root{
+  --cream:#fffaf0; --pink:#ffc6d3; --pink-d:#f0849f;
+  --yellow:#ffe48a; --sky:#cfe9ff; --brown:#6b4f3a;
+}
+*{box-sizing:border-box;}
+
+/* 하늘 + 구름 배경 */
+html{
+  min-height:100%;
+  background:
+    radial-gradient(ellipse 130px 45px at 12% 90px,#fff 97%,transparent),
+    radial-gradient(ellipse 170px 55px at 85% 60px,#fff 97%,transparent),
+    radial-gradient(ellipse 100px 35px at 55% 150px,#fff 97%,transparent),
+    linear-gradient(var(--sky) 0,#eef8ff 320px,var(--cream) 320px);
+  background-repeat:no-repeat;
+}
+body{
+  max-width:1100px; margin:0 auto; padding:0 20px 60px;
+  font-family:'Gaegu',sans-serif; font-weight:700; font-size:1.15rem; color:var(--brown);
+}
+
+/* 맨 위 공지 띠 */
+body::before{
+  content:"★ POP-UP STORE OPEN ★ 한정 굿즈 판매중 ★ 품절 시 재입고 미정 ★";
+  display:block; width:100vw; margin:0 0 50px calc(50% - 50vw);
+  background:var(--brown); color:var(--cream);
+  font-family:'Jua'; text-align:center; padding:9px; letter-spacing:.05em;
+}
+body::after{
+  content:"© 공부용 팝업스토어 프로젝트";
+  display:block; text-align:center; margin-top:60px; font-size:.9rem; opacity:.6;
+}
+
+/* 간판 */
+h1{
+  font-family:'Jua'; font-size:2.6rem; font-weight:normal; text-align:center;
+  width:fit-content; margin:0 auto 36px; padding:16px 36px;
+  background:#fff; border:3px solid var(--brown);
+  border-radius:255px 15px 225px 15px / 15px 225px 15px 255px;
+  box-shadow:6px 6px 0 var(--brown); transform:rotate(-1.5deg);
+}
+h1::after{
+  content:"POP-UP STORE"; display:block;
+  font-size:.85rem; letter-spacing:.35em; color:var(--pink-d);
+}
+
+/* 메시지 */
+p{text-align:center;}
+p[role=alert]{
+  max-width:600px; margin:0 auto 20px; padding:12px;
+  background:#fff; color:var(--pink-d);
+  border:3px dashed var(--pink-d); border-radius:18px;
+}
+
+/* 입력 폼 (관리자용) */
+form{
+  position:relative; display:flex; flex-wrap:wrap; gap:12px;
+  align-items:center; justify-content:center;
+  max-width:820px; margin:30px auto 50px; padding:26px 22px 22px;
+  background:#fff; border:3px solid var(--brown); border-radius:24px;
+  box-shadow:6px 6px 0 var(--brown);
+}
+form::before{
+  content:"STAFF ONLY"; position:absolute; top:-15px; left:24px;
+  font-family:'Jua'; font-size:.85rem; padding:3px 14px;
+  background:var(--yellow); border:2.5px solid var(--brown); border-radius:999px;
+}
+label{font-family:'Jua';}
+input{
+  font:inherit; padding:9px 14px; background:var(--cream);
+  border:2.5px solid var(--brown); border-radius:14px; outline:none;
+}
+input:focus{background:#fff; box-shadow:0 0 0 4px var(--pink);}
+
+/* 버튼 & 링크 */
+button, a{
+  display:inline-block; font-family:'Jua'; font-size:1rem; color:var(--brown);
+  text-decoration:none; cursor:pointer; padding:9px 22px;
+  border:3px solid var(--brown); border-radius:999px;
+  box-shadow:3px 3px 0 var(--brown); transition:.1s;
+}
+button{background:var(--pink);}
+a{background:#fff;}
+button:hover, a:hover{transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--brown);}
+button:active, a:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--brown);}
+
+/* 상품 표 → 카드 진열대 */
+table{display:block; width:100%; border:0;}
+table tbody{
+  display:grid; gap:30px;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+}
+thead, tr:has(th){display:none;}
+tr{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:6px;
+  padding:24px 16px 18px; background:#fff;
+  border:3px solid var(--brown); border-radius:24px;
+  box-shadow:6px 6px 0 var(--brown); transition:transform .15s;
+}
+tr:nth-child(odd){transform:rotate(-1deg);}
+tr:nth-child(even){transform:rotate(1deg);}
+tr:hover{transform:rotate(0) translateY(-6px);}
+tr::before{
+  content:"NEW"; position:absolute; top:-16px; right:-12px;
+  width:54px; height:54px; display:grid; place-items:center;
+  font-family:'Jua'; font-size:.9rem; background:var(--yellow);
+  border:2.5px solid var(--brown); border-radius:50%; transform:rotate(12deg);
+}
+td{display:block; border:0; padding:2px; text-align:center;}
+td:first-child{font-size:.85rem; opacity:.55;}
+td:first-child::before{content:"No. ";}
+td img{
+  width:100%; aspect-ratio:1; object-fit:cover; background:var(--sky);
+  border:2.5px solid var(--brown); border-radius:18px;
+}
+
+/* 카드 안 버튼은 작게 */
+td form{display:inline; margin:0; padding:0; background:none; border:0; box-shadow:none;}
+td form::before{display:none;}
+td a, td button{padding:6px 16px; font-size:.9rem;}
+td button{background:#fff; color:var(--pink-d); border-color:var(--pink-d); box-shadow:3px 3px 0 var(--pink-d);}

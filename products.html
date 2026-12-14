@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>상품 목록</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>팝업스토어 상품 목록</h1>
+
+    <p id="message" hidden></p>
+    <p id="error" role="alert" hidden></p>
+
+    <!-- 상품 추가 -->
+    <form id="addForm">
+        <input type="text" name="name" placeholder="상품명">
+        <input type="number" name="price" placeholder="가격">
+        <input type="number" name="quantity" placeholder="재고">
+        <button type="submit">추가</button>
+    </form>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th><th>상품명</th><th>가격</th><th>재고</th><th>품절</th><th>관리</th>
+            </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+    </table>
+
+    <p>
+        <a href="index.html">처음으로</a>
+        <button type="button" id="resetBtn">처음 상품으로 되돌리기</button>
+    </p>
+
+    <script src="data.js"></script>
+    <script src="store.js"></script>
+    <script>
+        const flash = takeFlash();
+        if (flash) {
+            const el = document.getElementById(flash.type === "error" ? "error" : "message");
+            el.textContent = flash.text;
+            el.hidden = false;
+        }
+
+        function render() {
+            const tbody = document.getElementById("rows");
+            tbody.innerHTML = "";
+            loadProducts().forEach(p => {
+                const tr = document.createElement("tr");
+                [p.id, p.name, p.price, p.quantity, isSoldout(p) === 1 ? "품절" : "판매중"].forEach(v => {
+                    const td = document.createElement("td");
+                    td.textContent = v;
+                    tr.appendChild(td);
+                });
+                const td = document.createElement("td");
+                const edit = document.createElement("a");
+                edit.href = "edit.html?id=" + p.id;
+                edit.textContent = "수정";
+                const del = document.createElement("button");
+                del.type = "button";
+                del.textContent = "삭제";
+                del.style.marginLeft = "6px";
+                del.addEventListener("click", () => {
+                    const list = loadProducts().filter(x => x.id !== p.id);
+                    saveProducts(list);
+                    setFlash("message", "상품 삭제 완료");
+                    location.reload();
+                });
+                td.append(edit, del);
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            });
+        }
+        render();
+
+        document.getElementById("addForm").addEventListener("submit", e => {
+            e.preventDefault();
+            const f = e.target;
+            const name = f.name.value.trim();
+            const price = Number(f.price.value);
+            const quantity = Number(f.quantity.value);
+            if (!name || name.length > 50 || f.price.value === "" || f.quantity.value === "" || price < 0 || quantity < 0) {
+                setFlash("error", "확! 제대로 입력 안할래?");
+                return location.reload();
+            }
+            const list = loadProducts();
+            if (list.some(p => p.name === name)) {
+                setFlash("error", "어어 이거 이름 중복되는데???");
+                return location.reload();
+            }
+            const id = nextId(list);
+            list.push({ id, name, price, quantity });
+            saveProducts(list);
+            setFlash("message", "[성공]" + id + "번 ID로 추가 완료했습니다.");
+            location.reload();
+        });
+
+        document.getElementById("resetBtn").addEventListener("click", () => {
+            resetProducts();
+            setFlash("message", "처음 상품으로 되돌렸습니다");
+            location.reload();
+        });
+    </script>
+</body>
+</html>
